@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600&family=Pacifico&display=swap"><link rel="stylesheet" href="/style.css"><title>Личный кабинет — LeBoutique</title></head><body>
+<div class="cabpage"><div class="wrap" id="root"></div></div>
+<footer id="contacts">LeBoutique · система учёта размещения частных объявлений<br>Ангарск · ГАПОУ ИО «Ангарский техникум строительных технологий»</footer>
+<script src="/common.js"></script>
+<script>
+mountChrome();
+const root=$("#root"),Q=new URLSearchParams(location.search);let TAB=Q.get("tab")||"ads";
+const field=(l,i)=>[el("label",{cls:"l"},l),i];
+function authView(mode="login"){
+ const msg=el("div",{cls:"msg"}),I=(ph,t="text",ac="")=>el("input",{type:t,placeholder:ph,autocomplete:ac});
+ const n=I("Ваше имя","text","name"),e=I("you@example.com","email","email"),ph=I("+7 900 000-00-00","tel","tel"),p=I("Не менее 6 символов","password","new-password"),p2=I("Повторите пароль","password","new-password"),le=I("you@example.com","email","email"),lp=I("Пароль","password","current-password");
+ const show=el("input",{type:"checkbox",on:{change:x=>[p,p2,lp].forEach(i=>i.type=x.target.checked?"text":"password")}});
+ const go=async(path,data,ok)=>{try{await api(path,{method:"POST",body:data});toast(ok);if(Q.get("next")==="add")location.href="/?add=1";else location.href="/cabinet"}catch(x){msg.textContent=x.message}};
+ const f=mode==="login"?el("form",{cls:"f",style:"max-width:none"},...field("Email",le),...field("Пароль",lp),el("label",{cls:"chk"},show,"Показать пароль"),el("br"),el("button",{cls:"btn lg",style:"width:100%;justify-content:center"},"Войти"),msg)
+  :el("form",{cls:"f",style:"max-width:none"},...field("Имя",n),...field("Email",e),...field("Телефон (для связи в объявлениях)",ph),...field("Пароль",p),...field("Повтор пароля",p2),el("label",{cls:"chk"},show,"Показать пароль"),el("br"),el("button",{cls:"btn lg",style:"width:100%;justify-content:center"},"Зарегистрироваться"),msg);
+ f.onsubmit=x=>{x.preventDefault();mode==="login"?go("/api/auth/login",{email:le.value,password:lp.value},"Добро пожаловать!"):go("/api/auth/register",{name:n.value,email:e.value,phone:ph.value,password:p.value,password2:p2.value},"Регистрация прошла успешно!")};
+ root.replaceChildren(el("div",{cls:"authbox panel"},el("h2",{style:"margin:0 0 14px;font-weight:600;font-size:22px"},"Личный кабинет"),
+  el("div",{cls:"atabs"},el("button",{cls:mode==="login"?"on":"",on:{click:()=>authView("login")}},"Вход"),el("button",{cls:mode==="reg"?"on":"",on:{click:()=>authView("reg")}},"Регистрация")),f))}
+async function dash(){
+ const ads=await api("/api/my/ads");
+ const aside=el("aside",{},el("div",{cls:"panel me"},el("div",{cls:"av"},ME.name[0].toUpperCase()),el("h3",{},ME.name+(ME.isAdmin?" (админ)":"")),el("p",{},ME.email),el("p",{},ME.phone),
+  el("div",{cls:"side"},...[["ads","Мои объявления"],["profile","Профиль"],["security","Пароль и безопасность"]].map(([k,t])=>el("a",{cls:TAB===k?"on":"",on:{click:()=>{TAB=k;dash()}}},t)),
+   el("a",{on:{click:async()=>{await api("/api/auth/logout",{method:"POST"});location.href="/"}}},"Выйти"))));
+ const main=el("section",{});
+ if(TAB==="ads"){
+  const act=ads.filter(a=>a.status==="active");
+  main.append(el("div",{cls:"stats"},...[[ads.length,"Всего объявлений"],[act.length,"Опубликовано"],[ads.reduce((s,a)=>s+a.views,0),"Просмотров"]].map(([v,t])=>el("div",{cls:"stat"},el("b",{},String(v)),el("span",{},t)))),
+   el("div",{cls:"panel"},el("div",{cls:"ph"},el("h2",{},"Мои объявления"),el("button",{cls:"btn",on:{click:()=>adForm(null,dash)}},"＋ Новое объявление")),
+   ...(ads.length?ads.map(a=>el("div",{cls:"row"},el("div",{cls:"th"},a.photo?el("img",{src:a.photo,alt:""}):icon(a.category_id)),
+    el("div",{cls:"tx"},el("a",{href:"/?ad="+a.id},a.title),el("small",{},a.category+" · "+rub(a.price_rub)+" · "+fd(a.created_at)+" · 👁 "+a.views+" "),el("span",{cls:"badge "+(a.status==="active"?"ok":"off")},a.status==="active"?"Опубликовано":"Снято")),
+    el("div",{cls:"ac"},el("button",{cls:"btn ghost",on:{click:()=>adForm(a,dash)}},"Изменить"),
+     el("button",{cls:"btn ghost",on:{click:async()=>{await api("/api/ads/"+a.id+"/status",{method:"POST",body:{status:a.status==="active"?"closed":"active"}});toast(a.status==="active"?"Снято с публикации":"Опубликовано");dash()}}},a.status==="active"?"Снять":"Опубликовать"),
+     el("button",{cls:"btn red",on:{click:async()=>{if(!confirm("Удалить объявление «"+a.title+"»?"))return;await api("/api/ads/"+a.id,{method:"DELETE"});toast("Объявление удалено");dash()}}},"Удалить")))):[el("div",{cls:"empty",style:"padding:30px 0"},"У вас пока нет объявлений. Нажмите «Новое объявление».")])))}
+ else if(TAB==="profile"){
+  const n=el("input",{value:ME.name,maxlength:40}),ph=el("input",{value:ME.phone,type:"tel"}),em=el("input",{value:ME.email,disabled:"disabled"}),msg=el("div",{cls:"msg"});
+  const f=el("form",{cls:"f"},...field("Имя",n),...field("Телефон",ph),...field("Email",em),el("br"),el("button",{cls:"btn lg"},"Сохранить"),msg);
+  f.onsubmit=async x=>{x.preventDefault();try{await api("/api/me/profile",{method:"POST",body:{name:n.value,phone:ph.value}});await loadMe();toast("Профиль обновлён");dash()}catch(e){msg.className="msg";msg.textContent=e.message}};
+  main.append(el("div",{cls:"panel"},el("div",{cls:"ph"},el("h2",{},"Профиль")),f))}
+ else{
+  const o=el("input",{type:"password",autocomplete:"current-password"}),p=el("input",{type:"password",autocomplete:"new-password"}),p2=el("input",{type:"password",autocomplete:"new-password"}),msg=el("div",{cls:"msg"});
+  const f=el("form",{cls:"f"},...field("Текущий пароль",o),...field("Новый пароль",p),...field("Повтор нового пароля",p2),el("br"),el("button",{cls:"btn lg"},"Сменить пароль"),msg);
+  f.onsubmit=async x=>{x.preventDefault();try{await api("/api/me/password",{method:"POST",body:{old:o.value,password:p.value,password2:p2.value}});f.reset();msg.className="msg ok";msg.textContent="Пароль изменён"}catch(e){msg.className="msg";msg.textContent=e.message}};
+  main.append(el("div",{cls:"panel"},el("div",{cls:"ph"},el("h2",{},"Пароль и безопасность")),f))}
+ root.replaceChildren(el("div",{cls:"cabgrid"},aside,main))}
+(async()=>{await loadMe();if(!ME)return authView(Q.get("mode")==="reg"?"reg":"login");if(Q.get("next")==="add"){location.href="/?add=1";return}dash()})();
+</script></body></html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600&family=Pacifico&display=swap"><link rel="stylesheet" href="/style.css"><title>LeBoutique — доска частных объявлений</title></head><body>
+<section class="hero">
+<svg class="hs" viewBox="0 0 1180 290" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><radialGradient id="bg" cx=".5" cy=".35" r=".85"><stop offset="0" stop-color="#ececee"/><stop offset="1" stop-color="#cbcbd0"/></radialGradient><linearGradient id="nb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a6a6b3"/><stop offset="1" stop-color="#8d8d9b"/></linearGradient></defs>
+<rect width="1180" height="290" fill="url(#bg)"/>
+<g transform="rotate(-13 160 70)"><rect x="40" y="-50" width="250" height="240" rx="12" fill="url(#nb)"/><rect x="34" y="-56" width="250" height="240" rx="12" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/><rect x="258" y="150" width="17" height="76" fill="#d9b72f"/></g>
+<g transform="rotate(-24 190 80)"><rect x="70" y="52" width="200" height="23" rx="9" fill="#221820"/><rect x="70" y="57" width="82" height="13" rx="5" fill="#8a3fd0"/><rect x="262" y="58" width="22" height="11" rx="4" fill="#d8d8d8"/></g>
+<circle cx="385" cy="-4" r="104" fill="#000" opacity=".08"/><circle cx="380" cy="-10" r="100" fill="#f6f6f6"/><circle cx="380" cy="-10" r="80" fill="#e4e4e4"/><circle cx="380" cy="-10" r="68" fill="#3b2519"/><circle cx="378" cy="-12" r="60" fill="#5e3b28" opacity=".75"/>
+<g><path d="M1099 -30Q1042 55 1006 155Q1064 67 1113 -30Z" fill="#35602a"/><path d="M1099 -30Q1005 51 928 153Q1023 68 1113 -30Z" fill="#456f30"/><path d="M1099 -30Q967 31 845 120Q980 53 1113 -30Z" fill="#4f7d34"/><path d="M1099 -30Q1071 71 1069 177Q1096 75 1113 -30Z" fill="#2f5522"/><path d="M1099 -30Q977 -15 858 32Q984 10 1113 -30Z" fill="#5c8a3b"/><path d="M1099 -30Q1105 121 1136 268Q1130 118 1113 -30Z" fill="#3d6a2c"/><path d="M1099 -30Q1001 -50 895 -37Q1000 -24 1113 -30Z" fill="#6b9a45"/><path d="M1099 -30Q1134 95 1192 210Q1158 87 1113 -30Z" fill="#2c4f21"/></g>
+</svg>
+<div class="in"><h1>Доска объявлений</h1><p>Разместите объявление или найдите подходящее предложение для вас</p>
+<form class="big" id="qForm"><input id="qBig" placeholder="Поиск по объявлениям" aria-label="Поиск по объявлениям"><button>Поиск</button></form></div></section>
+<section class="cats"><div class="cg" id="cats"></div></section>
+<main class="wrap" id="ads">
+ <div class="tb"><span class="tbx"><button id="vg" class="on" title="Плитка" aria-label="Плитка"><svg viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1.500"/><rect x="9" y="1" width="6" height="6" rx="1.500"/><rect x="1" y="9" width="6" height="6" rx="1.500"/><rect x="9" y="9" width="6" height="6" rx="1.500"/></svg></button><button id="vl" title="Список" aria-label="Список"><svg viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="3" rx="1.500"/><rect x="1" y="6.500" width="14" height="3" rx="1.500"/><rect x="1" y="11" width="14" height="3" rx="1.500"/></svg></button></span>
+ <select class="sort" id="sort" aria-label="Сортировка"><option value="">Сначала новые</option><option value="cheap">Сначала дешёвые</option><option value="expensive">Сначала дорогие</option><option value="popular">Популярные</option></select><span class="cnt" id="cnt"></span></div>
+ <div class="grid" id="list"></div>
+ <h2 class="t" id="how">Как это работает</h2><p class="how">Зарегистрируйтесь в личном кабинете, нажмите «Добавить объявление», выберите категорию, укажите цену и загрузите фото. Контакты продавца видны только зарегистрированным пользователям. Свои объявления можно редактировать, снимать с публикации и удалять в личном кабинете.</p>
+</main>
+<footer id="contacts">LeBoutique · система учёта размещения частных объявлений<br>Ангарск · ГАПОУ ИО «Ангарский техникум строительных технологий»</footer>
+<script src="/common.js"></script>
+<script>
+const S={cat:0,q:new URLSearchParams(location.search).get("q")||"",sort:"",list:false,cats:[],ads:[]};
+mountChrome(v=>setQ(v));
+function renderCats(){$("#cats").replaceChildren(...S.cats.map(c=>el("div",{cls:"cat"+(S.cat===c.id?" on":""),on:{click:()=>{S.cat=S.cat===c.id?0:c.id;renderCats();loadAds()}}},icon(c.id),el("div",{},el("b",{},c.name),el("small",{},String(c.n))))))}
+const card=a=>el("div",{cls:"card",on:{click:()=>adM(a.id)}},el("div",{cls:"im"},a.photo?el("img",{src:a.photo,alt:"",loading:"lazy"}):icon(a.category_id)),
+ el("div",{cls:"bd"},el("h3",{},a.title),el("div",{cls:"m"},a.category+" · "+a.city),el("div",{cls:"pr"},el("b",{},rub(a.price_rub)),el("span",{cls:"m"},fd(a.created_at)))));
+function renderAds(){$("#cnt").textContent="Найдено: "+S.ads.length;$("#list").className="grid"+(S.list?" list":"");
+ $("#list").replaceChildren(...(S.ads.length?S.ads.map(card):[el("div",{cls:"empty"},"Объявлений не найдено")]))}
+async function loadCats(){S.cats=await api("/api/categories");renderCats()}
+async function loadAds(){try{S.ads=await api("/api/ads?"+new URLSearchParams({category:S.cat,q:S.q,sort:S.sort}));renderAds()}catch(e){$("#list").replaceChildren(el("div",{cls:"empty"},e.message))}}
+let tm;function setQ(v){S.q=v;$("#qTop").value=v;$("#qBig").value=v;clearTimeout(tm);tm=setTimeout(loadAds,250)}
+$("#qBig").oninput=e=>setQ(e.target.value);$("#qForm").onsubmit=e=>{e.preventDefault();$("#ads").scrollIntoView()};
+$("#sort").onchange=e=>{S.sort=e.target.value;loadAds()};
+$("#vg").onclick=()=>{S.list=false;$("#vg").classList.add("on");$("#vl").classList.remove("on");renderAds()};
+$("#vl").onclick=()=>{S.list=true;$("#vl").classList.add("on");$("#vg").classList.remove("on");renderAds()};
+async function adM(id){try{const a=await api("/api/ads/"+id);const act=[];
+ if(a.own)act.push(el("button",{cls:"btn ghost",on:{click:()=>{closeM();location.href="/cabinet?tab=ads"}}},"Управлять в кабинете"));
+ if(a.canDelete&&!a.own)act.push(el("button",{cls:"btn red",on:{click:async()=>{if(!confirm("Удалить объявление?"))return;await api("/api/ads/"+id,{method:"DELETE"});closeM();loadCats();loadAds()}}},"Удалить (админ)"));
+ openM(el("h3",{},a.title),a.photo?el("img",{cls:"bigimg",src:a.photo,alt:""}):"",el("div",{cls:"price"},rub(a.price_rub)),
+  el("div",{style:"color:#888;font-size:13.5px;margin:4px 0 12px"},a.category+" · "+a.city+" · "+fd(a.created_at)+" · просмотров: "+a.views),
+  el("p",{style:"white-space:pre-wrap;margin:0 0 14px"},a.description),el("p",{style:"margin:0 0 10px"},"Продавец: "+(a.seller||"частное лицо")),
+  a.phone?el("a",{cls:"btn lg",href:"tel:"+a.phone},"📞 "+a.phone):el("button",{cls:"btn lg",on:{click:()=>{location.href="/cabinet"}}},"Войдите, чтобы увидеть контакты"),
+  el("div",{style:"margin-top:10px"},...act))}catch(e){toast(e.message)}}
+(async()=>{await loadMe();$("#qTop").value=$("#qBig").value=S.q;await Promise.all([loadCats(),loadAds()]);
+ const u=new URLSearchParams(location.search);if(u.get("add")&&ME){history.replaceState(null,"","/");adForm()}if(u.get("ad"))adM(u.get("ad"))})();
+</script></body></html>
